@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "campaign": {
+    "name": "<campaign-name>",
+    "output_root": "<new-isolated-output-directory>",
+    "no_overwrite": true,
+    "required_qualification": [
+      "software",
+      "hardware",
+      "consumer"
+    ]
+  },
+  "constraints": {
+    "cache": {
+      "name": "<cache-or-loader-name>",
+      "sets": null,
+      "ways": null,
+      "line_bytes": null,
+      "maximum_object_bytes": null,
+      "required_alignment_bytes": null
+    }
+  },
+  "toolchain": {
+    "assembler": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": ["<argument>", "{input_asm}"],
+      "cwd": "{seed_work_dir}",
+      "version_command": ["<command>", "<version-argument>"],
+      "pass_markers": [],
+      "provenance": "<official-source-or-package>"
+    },
+    "simulator": {
+      "runner": "<path-or-resolvable-command>",
+      "simulator_build": "<path-or-release-id>",
+      "dump_arguments": ["<argument>", "{input_obj}"],
+      "final_arguments": ["<argument>", "{input_obj}"],
+      "steps": null,
+      "pass_markers": [],
+      "environment": {},
+      "provenance": "<official-source-or-package>"
+    },
+    "object_tool": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": ["<argument>", "{input_obj}", "{dump}", "{output_dir}"],
+      "version_command": [],
+      "preserved_record_types": [],
+      "provenance": "<official-source-or-package>"
+    },
+    "constraint_checker": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": ["<argument>", "{input_obj}"],
+      "pass_markers": [],
+      "metric_patterns": {},
+      "provenance": "<official-source-or-package>"
+    }
+  },
+  "hardware": {
+    "enabled": null,
+    "launcher": "",
+    "arguments": [],
+    "loops": null,
+    "context": {
+      "unit": "",
+      "location": "",
+      "boot_state": "",
+      "mode": "",
+      "tool_version": ""
+    }
+  },
+  "consumers": [
+    {
+      "name": "<consumer-name>",
+      "command": "<path-or-resolvable-command>",
+      "arguments": ["<argument>", "{input_obj}"],
+      "pass_markers": [],
+      "required": true
+    }
+  ],
+  "seeds": [
+    {
+      "id": "<seed-id>",
+      "origin": "<tsl2bm-converted|dragon-release|other>",
+      "family_hint": "",
+      "source": {
+        "tsl": "",
+        "slice_asm": "",
+        "bm_asm": "<path-when-available>",
+        "bm_obj": "<immutable-input-obj>",
+        "symbol_or_list_files": [],
+        "release_id": "",
+        "provenance": "<source-description>"
+      },
+      "oracle": {
+        "pass_signatures": [],
+        "failure_signatures": [],
+        "expected_location": "",
+        "baseline_failure_rate_percent": null,
+        "allowed_rate_drift_percent": null,
+        "baseline_log": ""
+      },
+      "required_consumers": ["<consumer-name>"],
+      "notes": ""
+    }
+  ]
+}

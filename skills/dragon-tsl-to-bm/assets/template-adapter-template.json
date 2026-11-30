@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "template": {
+    "id": "<template-id>",
+    "path": "<immutable-template-path>",
+    "sha256": "<template-sha256>",
+    "release": "<template-release>",
+    "owner": "<template-owner>",
+    "architecture": "<supported-architecture>",
+    "stepping_constraints": []
+  },
+  "converter_compatibility": {
+    "tsl_to_slice_releases": [],
+    "slice_to_bm_releases": [],
+    "assembler_releases": [],
+    "known_incompatibilities": []
+  },
+  "structure": {
+    "required_placeholders": [],
+    "required_labels": [],
+    "required_includes": [],
+    "generated_sections": [],
+    "optional_markers": [],
+    "symbol_rules": []
+  },
+  "threads": {
+    "count": null,
+    "entry_points": [],
+    "stack_definitions": [],
+    "shared_initialization": [],
+    "pass_status_owners": [],
+    "failure_status_owners": [],
+    "rotation_supported": null,
+    "rotation_preconditions": []
+  },
+  "control_flow": {
+    "startup_owner": "<template-or-generated-workload>",
+    "timer_sequence": [],
+    "timer_flag_dependency": "<instruction-and-branch-contract>",
+    "acnt_sequence": [],
+    "runtime_constants": {},
+    "signature_writers": [],
+    "vvar_locations": [],
+    "teardown_owner": "<template-or-generated-workload>"
+  },
+  "memory": {
+    "maximum_address_bits": null,
+    "required_alignment_bytes": null,
+    "reset_or_entry_regions": [],
+    "page_table_rules": [],
+    "shared_regions": [],
+    "forbidden_overlaps": []
+  },
+  "adapter": {
+    "enabled": null,
+    "command": "<path-or-resolvable-command>",
+    "arguments": [],
+    "version": "<adapter-version>",
+    "sha256": "<adapter-sha256>",
+    "preconditions": [],
+    "postconditions": [],
+    "allowed_changes": [],
+    "forbidden_changes": []
+  },
+  "validation": {
+    "syntax_command": [],
+    "required_assertions": [],
+    "error_patterns": [],
+    "known_good_fixture": "<fixture-path-or-empty>",
+    "fixture_expected_hashes": {}
+  },
+  "notes": ""
+}

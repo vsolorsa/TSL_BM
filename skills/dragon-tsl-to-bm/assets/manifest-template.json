@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "campaign": {
+    "name": "<campaign-name>",
+    "description": "<purpose-and-scope>",
+    "output_root": "<new-isolated-output-directory>",
+    "no_overwrite": true,
+    "requested_by": "<owner-or-team>",
+    "required_qualification": [
+      "<conversion|software|hardware|consumer|all>"
+    ]
+  },
+  "identity_resolver": {
+    "type": "<command|file|database-query|user-supplied>",
+    "source": "<authoritative-source-path-or-name>",
+    "owner": "<authoritative-owner>",
+    "version": "<source-version-or-date>",
+    "command": "<path-or-resolvable-command>",
+    "arguments": [],
+    "query_template": "<query-or-lookup-rule>",
+    "result_format": "<json|csv|xlsx|text|other>",
+    "required_fields": [
+      "visual_id",
+      "seed_id",
+      "source_tsl",
+      "template_id"
+    ],
+    "ambiguity_policy": "block"
+  },
+  "conversion_pipeline": [
+    {
+      "id": "tsl_to_slice",
+      "toolchain_role": "tsl_to_slice",
+      "input_role": "input_tsl",
+      "output_role": "output_slice",
+      "required": true
+    },
+    {
+      "id": "slice_to_bm",
+      "toolchain_role": "slice_to_bm",
+      "input_role": "input_slice",
+      "output_role": "output_bm_asm",
+      "required": true
+    }
+  ],
+  "conversion_policy": {
+    "direct_tsl_to_bm_allowed": null,
+    "intermediate_policy": "preserve-and-validate-when-emitted"
+  },
+  "toolchain": {
+    "tsl_parser": {
+      "enabled": null,
+      "command": "<path-or-resolvable-command>",
+      "arguments": [],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "tsl_to_slice": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": [
+        "<argument>",
+        "{input_tsl}"
+      ],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [
+        "<slice-output-pattern>"
+      ],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "slice_adapter": {
+      "enabled": null,
+      "command": "<path-or-resolvable-command>",
+      "arguments": [],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [],
+      "provenance": "<adapter-owner-and-version>"
+    },
+    "slice_to_bm": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": [
+        "<argument>",
+        "{input_slice}"
+      ],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [
+        "<bm-asm-output-pattern>"
+      ],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "assembler": {
+      "command": "<path-or-resolvable-command>",
+      "target": "<processor-target>",
+      "arguments": [
+        "<argument>",
+        "{input_bm_asm}"
+      ],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "error_markers": [],
+      "expected_outputs": [
+        "<obj-output-pattern>"
+      ],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "object_reader": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": [
+        "<argument>",
+        "{input_obj}"
+      ],
+      "cwd": "{seed_attempt_dir}",
+      "version_command": [],
+      "pass_markers": [],
+      "validated_record_types": [],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "simulator": {
+      "runner": "<path-or-resolvable-command>",
+      "simulator_build": "<path-or-release-id>",
+      "dump_arguments": [],
+      "final_arguments": [],
+      "steps": null,
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "thread_status_rules": [],
+      "dump_output_pattern": "<dump-output-pattern>",
+      "provenance": "<official-package-or-documentation>"
+    },
+    "object_tool": {
+      "enabled": null,
+      "command": "<path-or-resolvable-command>",
+      "arguments": [],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "preserved_record_types": [],
+      "provenance": "<official-package-or-documentation>"
+    },
+    "constraint_checker": {
+      "enabled": null,
+      "command": "<path-or-resolvable-command>",
+      "arguments": [],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "metric_patterns": {},
+      "provenance": "<official-package-or-documentation>"
+    }
+  },
+  "templates": [
+    {
+      "id": "<template-id>",
+      "path": "<immutable-template-path>",
+      "release": "<template-release>",
+      "architecture": "<supported-architecture>",
+      "adapter_record": "<path-to-completed-template-adapter-json>",
+      "provenance": "<template-source-and-owner>"
+    }
+  ],
+  "template_adapter": {
+    "schema_template": "template-adapter-template.json",
+    "required_per_template": true,
+    "completed_records": []
+  },
+  "variants": [
+    {
+      "id": "<variant-id>",
+      "thread_placement": "<placement-or-none>",
+      "rotation": "<rotation-or-none>",
+      "minimize": null,
+      "required": true
+    }
+  ],
+  "constraints": {
+    "object": {
+      "maximum_bytes": null,
+      "required_alignment_bytes": null,
+      "required_record_types": [],
+      "required_entry_or_reset_records": []
+    },
+    "cache_or_loader": {
+      "name": "<constraint-name>",
+      "sets": null,
+      "ways": null,
+      "line_bytes": null,
+      "maximum_lines": null,
+      "pass_criteria_source": "<authoritative-source>"
+    }
+  },
+  "hardware": {
+    "enabled": null,
+    "launcher": "<command-or-manual-procedure>",
+    "arguments": [],
+    "loops": null,
+    "allowed_rate_drift_percent": null,
+    "context": {
+      "unit": "",
+      "module": "",
+      "core": "",
+      "thread": "",
+      "boot_state": "",
+      "mode": "",
+      "tool_version": ""
+    }
+  },
+  "software_oracle": {
+    "pass_markers": [],
+    "exit_code_policy": "<required-exit-code-policy>",
+    "thread_status_rules": [],
+    "dump_requirements": []
+  },
+  "hardware_oracle": {
+    "pass_signatures": [],
+    "failure_signatures": [],
+    "expected_locations": [],
+    "baseline_log": "",
+    "baseline_reproduction_rate_percent": null,
+    "allowed_rate_drift_percent": null
+  },
+  "consumers": [
+    {
+      "name": "<consumer-name>",
+      "command": "<path-or-resolvable-command>",
+      "arguments": [],
+      "cwd": "{seed_attempt_dir}",
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [],
+      "required": true
+    }
+  ],
+  "seeds": [
+    {
+      "id": "<seed-id>",
+      "visual_ids": [
+        "<visual-id>"
+      ],
+      "mapping_evidence": "<resolver-output-path-or-user-supplied-record>",
+      "source": {
+        "tsl": "<immutable-tsl-path>",
+        "includes": [],
+        "template_id": "<template-id>",
+        "architecture": "<processor-architecture>",
+        "stepping": "<processor-stepping>",
+        "provenance": "<source-description>"
+      },
+      "requested_variants": [
+        {
+          "id": "<variant-id>",
+          "thread_placement": "<placement-or-none>",
+          "rotation": "<rotation-or-none>",
+          "minimize": null
+        }
+      ],
+      "oracle": {
+        "software_pass_markers": [],
+        "thread_status_rules": [],
+        "hardware_pass_signatures": [],
+        "hardware_failure_signatures": [],
+        "expected_location": "",
+        "baseline_failure_rate_percent": null,
+        "allowed_rate_drift_percent": null,
+        "baseline_log": ""
+      },
+      "required_consumers": [],
+      "notes": ""
+    }
+  ],
+  "publication": {
+    "efi_ready_full_obj_directory": "<new-output-directory-or-empty>",
+    "efi_ready_min_obj_directory": "<new-output-directory-or-empty>",
+    "include_only_statuses": [
+      "<required-publication-status>"
+    ],
+    "checksum_algorithm": "SHA-256",
+    "report_formats": [
+      "json",
+      "markdown"
+    ]
+  }
+}
