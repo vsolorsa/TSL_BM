@@ -10,10 +10,31 @@
     "stepping_constraints": []
   },
   "converter_compatibility": {
-    "tsl_to_slice_releases": [],
-    "slice_to_bm_releases": [],
+    "direct_tsl_to_bm_releases": [],
+    "slice_mode_adapter_releases": [],
     "assembler_releases": [],
     "known_incompatibilities": []
+  },
+  "execution_profiles": {
+    "normal": {
+      "supported": null,
+      "preserve_source_hash": true,
+      "hardware_mode": "<normal-hardware-mode>",
+      "required_assertions": []
+    },
+    "slice": {
+      "supported": null,
+      "source_eligibility": [],
+      "expected_code_block_count": null,
+      "expected_blocks_per_thread_or_core": null,
+      "startup_changes": [],
+      "algorithm_segment_changes": [],
+      "timer_acnt_changes": [],
+      "vvar_status_changes": [],
+      "product_overrides": [],
+      "hardware_mode": "<slice-hardware-mode>",
+      "required_assertions": []
+    }
   },
   "structure": {
     "required_placeholders": [],
@@ -53,6 +74,9 @@
   },
   "adapter": {
     "enabled": null,
+    "applies_to_profiles": [
+      "slice"
+    ],
     "command": "<path-or-resolvable-command>",
     "arguments": [],
     "version": "<adapter-version>",
@@ -65,6 +89,10 @@
   "validation": {
     "syntax_command": [],
     "required_assertions": [],
+    "profile_assertions": {
+      "normal": [],
+      "slice": []
+    },
     "error_patterns": [],
     "known_good_fixture": "<fixture-path-or-empty>",
     "fixture_expected_hashes": {}

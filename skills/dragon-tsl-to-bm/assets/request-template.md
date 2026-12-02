@@ -18,14 +18,20 @@ Identity resolution:
 - Ambiguity policy: block or explicit user selection
 
 Sources:
-- TSL seeds and includes: <paths or resolver outputs>
+- TSL ASM seeds and includes: <paths or resolver outputs>
 - Source provenance/release: <details>
 - Expected seed and variant count: <value>
 
+Execution profile:
+- Default profile: normal or slice
+- Per-seed overrides: <seed-to-profile mappings or none>
+- Approved profile procedure/package: <reference and version>
+- Normal hardware mode: <details>
+- Slice hardware mode: <details>
+
 Converters and templates:
-- TSL -> Slice command/package/version: <details>
-- Slice adapter, when required: <details>
-- Slice -> BM command/package/version: <details>
+- Direct TSL -> BM command/package/version: <details>
+- Slice Mode adapter command/version and assertions, when selected: <details>
 - Template inventory and authoritative selection rule: <details>
 - Processor architecture/stepping: <details>
 - Requested thread placement or rotation variants: <details>
@@ -42,7 +48,7 @@ Behavioral oracle:
 - Software PASS markers and thread-status rules: <details>
 - Hardware PASS/FAIL signatures and expected location: <details>
 - Baseline reproduction rate/log and allowed drift: <details>
-- Hardware context and loop count: <details>
+- Profile-specific hardware context, launcher, and loop count: <details>
 
 Required consumers:
 - EFI loader, Cepler, pinobj, itrace, or other readers: <commands/configuration>
@@ -52,8 +58,10 @@ Publication:
 - EFI-ready inclusion status: <status>
 - Report formats and destination: <details>
 
-Discover the real template and converter contracts. Do not assume paths, marker
-names, constants, signatures, cache geometry, target, thread topology, or tool
-releases. Stop on ambiguous mapping or missing evidence. Produce commands, logs,
-hashes, a machine-readable matrix, and a human-readable audit report.
+Discover the real profile, template, adapter, and converter contracts. Do not assume
+paths, marker names, constants, signatures, cache geometry, target, thread topology,
+or tool releases. Never adapt normal-profile source. Never run Slice preparation
+without its completed adapter. Stop on ambiguous mapping or missing evidence.
+Produce commands, logs, hashes, a machine-readable matrix, and a human-readable
+audit report.
 ```

@@ -50,6 +50,55 @@ foreach ($skillName in $expectedSkills) {
         }
     }
 
+    if ($skillName -eq 'dragon-tsl-to-bm') {
+        $manifestPath = Join-Path $skillRoot 'assets\manifest-template.json'
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+        $allowedProfiles = @($manifest.execution_profile.allowed_values)
+        $pipelineIds = @($manifest.conversion_pipeline | ForEach-Object { $_.id })
+        $normalPipeline = @($manifest.execution_profile.profiles.normal.pipeline)
+        $slicePipeline = @($manifest.execution_profile.profiles.slice.pipeline)
+
+        if ($allowedProfiles.Count -ne 2 -or
+            $allowedProfiles -notcontains 'normal' -or
+            $allowedProfiles -notcontains 'slice') {
+            Add-Failure 'TSL manifest must allow exactly normal and slice profiles'
+        }
+        if ($pipelineIds -notcontains 'slice_mode_prepare' -or
+            $pipelineIds -notcontains 'direct_tsl_to_bm') {
+            Add-Failure 'TSL manifest lacks the profile preparation or direct conversion stage'
+        }
+        if ($normalPipeline.Count -ne 1 -or
+            $normalPipeline[0] -ne 'direct_tsl_to_bm') {
+            Add-Failure 'Normal profile must use direct_tsl_to_bm without Slice preparation'
+        }
+        if ($slicePipeline -notcontains 'slice_mode_prepare' -or
+            $slicePipeline -notcontains 'direct_tsl_to_bm' -or
+            $manifest.execution_profile.profiles.slice.required_adapter -ne $true) {
+            Add-Failure 'Slice profile must require preparation and direct conversion'
+        }
+        foreach ($profileName in @('normal', 'slice')) {
+            $profile = $manifest.execution_profile.profiles.$profileName
+            if ($profile.final_stage -ne 'direct_tsl_to_bm' -or
+                $profile.artifact_type -ne 'bare-metal-obj') {
+                Add-Failure "$profileName profile must end in a Bare Metal OBJ"
+            }
+        }
+
+        $adapterPath = Join-Path $skillRoot 'assets\template-adapter-template.json'
+        $adapter = Get-Content -LiteralPath $adapterPath -Raw | ConvertFrom-Json
+        if ($adapter.execution_profiles.normal.preserve_source_hash -ne $true -or
+            $adapter.adapter.applies_to_profiles -notcontains 'slice') {
+            Add-Failure 'Template adapter does not preserve normal source or target Slice'
+        }
+
+        $gatesPath = Join-Path $skillRoot 'references\acceptance-gates.md'
+        $gates = Get-Content -LiteralPath $gatesPath -Raw
+        if ($gates -notmatch '(?m)^## G6 - Execution Profile Preparation\r?$' -or
+            $gates -notmatch '(?m)^## G8 - Direct TSL to BM Conversion\r?$') {
+            Add-Failure 'Acceptance gates do not model profile preparation and direct conversion'
+        }
+    }
+
     foreach ($file in Get-ChildItem -LiteralPath $skillRoot -File -Recurse) {
         $text = Get-Content -LiteralPath $file.FullName -Raw
         if ($text -match '[A-Za-z]:\\|\\\\') {
@@ -57,6 +106,9 @@ foreach ($skillName in $expectedSkills) {
         }
         if ($text -match '\b0x[0-9A-Fa-f]+\b') {
             Add-Failure "Concrete hexadecimal constant found: $($file.FullName.Substring($PSScriptRoot.Length + 1))"
+        }
+        if ($text -match '(?i)\b(?:wiki\.ith|[A-Za-z0-9.-]+\.intel\.com)\b') {
+            Add-Failure "Internal host found: $($file.FullName.Substring($PSScriptRoot.Length + 1))"
         }
     }
 }

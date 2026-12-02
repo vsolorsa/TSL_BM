@@ -5,6 +5,8 @@
 - Name:
 - Purpose:
 - Output root:
+- Default execution profile:
+- Per-seed profile overrides:
 - Required qualification:
 - Start/end time:
 - Overall status:
@@ -13,6 +15,7 @@
 
 - Visual IDs requested/resolved/blocked:
 - Seeds requested/converted/qualified/blocked:
+- Normal/Slice profile counts:
 - Variants requested/generated/qualified:
 - Full OBJ count:
 - Minimized OBJ count:
@@ -21,8 +24,8 @@
 
 ## Identity and Provenance
 
-| Visual ID | Seed | Mapping source | TSL SHA-256 | Template | Template SHA-256 | Status |
-|---|---|---|---|---|---|---|
+| Visual ID | Seed | Profile | Mapping source | TSL SHA-256 | Template | Template SHA-256 | Status |
+|---|---|---|---|---|---|---|---|
 
 Describe ambiguous, one-to-many, user-supplied, or blocked mappings.
 
@@ -33,13 +36,14 @@ Describe ambiguous, one-to-many, user-supplied, or blocked mappings.
 
 ## Template Contracts
 
-For each template, summarize architecture, thread topology, startup/timer/signature
-ownership, memory/address constraints, adapter, and known incompatibilities.
+For each template and profile, summarize architecture, thread topology,
+startup/timer/signature ownership, memory/address constraints, Slice adapter when
+required, and known incompatibilities.
 
 ## Conversion Matrix
 
-| Visual ID | Seed | Variant | TSL->Slice | Slice audit | Slice->BM | Assembly | Baseline sim | Minimized | MLC | Final sim | Hardware | Consumers | Final status |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Visual ID | Seed | Profile | Variant | Profile prep | Prep audit | Direct TSL->BM | OBJ integrity | Baseline sim | Minimized | MLC | Final sim | Hardware | Consumers | Final status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Acceptance Evidence
 
@@ -48,8 +52,8 @@ PASS marker, parsed metrics, log paths, and artifact SHA-256.
 
 ## Hardware Results
 
-| Visual ID | Seed | Variant | Context | Loops | Passes | Expected failures | Unexpected results | Reproduction rate | Drift | Status |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Visual ID | Seed | Profile | Variant | Context | Loops | Passes | Expected failures | Unexpected results | Reproduction rate | Drift | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Consumer Results
 

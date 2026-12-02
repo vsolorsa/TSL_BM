@@ -7,6 +7,8 @@ paths, sizes, and SHA-256 for every executable gate.
 ## G0 - Intake Frozen
 
 - Campaign output is new and no-overwrite is enabled.
+- Default execution profile is exactly `normal` or `slice`.
+- Every per-seed profile override is explicit and valid.
 - Required qualification and publication status are explicit.
 - Every placeholder required for the next gate is resolved.
 - Secrets are not present in the manifest or logs.
@@ -17,8 +19,8 @@ Failure: `BLOCKED_INTAKE`.
 
 - Every Visual ID has raw evidence from the declared resolver.
 - Resolver owner/version/query/command and timestamp are recorded.
-- Seed, TSL, template, architecture, variant, and oracle fields required by the
-  campaign are resolved.
+- Seed, TSL, profile, template, architecture, variant, and oracle fields required by
+  the campaign are resolved.
 - Zero-match and one-to-many results are blocked or explicitly resolved by the user.
 - User-supplied mappings are labeled and never presented as resolver-derived.
 
@@ -35,7 +37,8 @@ Failure: `FAILED_SOURCE_INTEGRITY`.
 
 ## G3 - Toolchain Contract
 
-- Every required command resolves from the manifest or approved package.
+- The direct TSL-to-BM command and every profile-required adapter resolve from the
+  manifest or approved package.
 - Version, SHA-256, provenance, help/argument syntax, and supported target are known.
 - Required instruction/features are supported or explicitly blocked.
 - Tool releases are mutually compatible according to evidence.
@@ -49,6 +52,8 @@ Failure: `BLOCKED_CONVERTER_CONTRACT` or `BLOCKED_MISSING_TOOL`.
 - Thread, startup, stack, timer/ACNT, signature/VVAR, exit, memory, address-width, and
   alignment contracts are explicit.
 - Requested placement/rotation is supported by discovered structure.
+- Selected execution profile is supported by the source/template combination.
+- Slice preparation changes and assertions are explicit when Slice is selected.
 - Template and source architecture are compatible.
 
 Failure: `BLOCKED_TEMPLATE_CONTRACT`.
@@ -62,42 +67,46 @@ Failure: `BLOCKED_TEMPLATE_CONTRACT`.
 
 Failure: `FAILED_TSL_BASELINE`.
 
-## G6 - TSL to Slice Conversion
+## G6 - Execution Profile Preparation
 
-- Converter exits successfully and declared PASS markers are present.
-- Expected outputs exist, are nonempty, and have unique names.
-- No unresolved placeholders, converter errors, or unexpected extra outputs exist.
-- Command provenance and output hashes are recorded.
+- Normal keeps the copied source byte-identical and records preparation as not needed.
+- Slice requires a compatible completed adapter from an approved source.
+- The Slice adapter exits successfully and its expected output is nonempty.
+- Input/output hashes, command provenance, and a focused diff are recorded.
+- No source artifact is edited in place.
 
-Failure: `FAILED_TSL_TO_SLICE`.
+Failure: `BLOCKED_EXECUTION_PROFILE` or `FAILED_PROFILE_PREPARATION`.
 
-## G7 - Slice Contract Audit
+## G7 - Prepared Source Contract Audit
 
 - Syntax/parser validation passes.
-- Entry, threads, stacks, memory, timer/ACNT, status/signature, and exit structures
-  satisfy the selected adapter.
+- Normal source remains unchanged from the frozen attempt input.
+- For Slice, code-block topology, startup, algorithm segments, timer/ACNT,
+  VVAR/status, exit, and product overrides satisfy the selected adapter.
 - Control-flow flag dependencies and required adjacency checks pass.
-- Adapter changes, when enabled, match the allowed-change list and postconditions.
+- Slice adapter changes match the allowed-change list and postconditions.
 - Before/after hashes and a focused diff are retained.
 
-Failure: `FAILED_SLICE_AUDIT` or `FAILED_SLICE_ADAPTER`.
+Failure: `FAILED_PROFILE_AUDIT` or `FAILED_SLICE_PROFILE_ADAPTER`.
 
-## G8 - Slice to BM Conversion
+## G8 - Direct TSL to BM Conversion
 
 - Converter exits successfully and declared PASS markers are present.
-- Expected BM ASM and support artifacts exist and are nonempty.
+- Converter input hash matches the selected normal or Slice-prepared source.
+- Expected BM OBJ and declared support artifacts exist and are nonempty.
 - Reset/entry, thread entry, stack, paging, timer/ACNT, signature/VVAR, and teardown
   paths satisfy the template contract.
 - Address ranges, address width, shared labels, includes, and symbols are consistent.
+- Optional intermediate artifacts are preserved or marked not emitted by the tool.
 
-Failure: `FAILED_SLICE_TO_BM` or `FAILED_BM_AUDIT`.
+Failure: `FAILED_DIRECT_TSL_TO_BM` or `FAILED_BM_AUDIT`.
 
 Passing the intake-through-BM conversion gates yields `CONVERSION_QUALIFIED`; it
 does not qualify an OBJ.
 
 ## G9 - Full OBJ Build and Integrity
 
-- Assembler target and release match the manifest.
+- Embedded or standalone assembler target and release match the manifest.
 - Exit code and error/warning policy pass.
 - Expected OBJ/list/symbol outputs exist and are nonempty.
 - Authoritative reader validates start/EOF/checksum rules.
@@ -109,6 +118,7 @@ Failure: `FAILED_ASSEMBLY` or `FAILED_OBJECT_INTEGRITY`.
 ## G10 - Baseline Simulation
 
 - Full OBJ runs for the declared steps or completion contract.
+- Simulator mode and oracle match the selected execution profile.
 - Required PASS markers, thread statuses, signatures, and locations match the oracle.
 - Exit code policy passes independently of text markers.
 - Required dump exists and its format is accepted.
@@ -134,7 +144,8 @@ required transformation instance yields `SOFTWARE_QUALIFIED`.
 
 ## G12 - Hardware Behavior
 
-- Unit, module/core/thread, mode, boot state, tool version, and loops match manifest.
+- Unit, module/core/thread, selected profile mode, boot state, tool version, and loops
+  match the manifest.
 - Every requested run has a parsed outcome.
 - Signatures, VVAR/status location, failure type, and reproduction rate match oracle.
 - Rate drift is within the accepted threshold.
@@ -166,6 +177,7 @@ Passing every required consumer-compatibility instance yields
 - Full/minimized counts match the publication matrix.
 - Published byte sizes and SHA-256 match qualified sources.
 - Manifest, matrix, logs, reports, and rebuild runners are complete.
+- Published rows retain their selected profile and adapter provenance.
 - Source artifacts and evidence remain immutable.
 
 Failure: `FAILED_PUBLICATION_AUDIT`.

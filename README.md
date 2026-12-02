@@ -1,12 +1,13 @@
 # Dragon Copilot Skills
 
 Reusable GitHub Copilot skills for Dragon TSL conversion and Bare Metal OBJ
-minimization.
+minimization, including selectable normal and Slice execution profiles.
 
 ## Included Skills
 
-- `dragon-tsl-to-bm`: Resolves Visual IDs and drives an auditable
-  TSL -> Slice -> Bare Metal ASM/OBJ conversion and qualification workflow.
+- `dragon-tsl-to-bm`: Resolves Visual IDs and drives an auditable direct TSL to
+  Bare Metal ASM/OBJ workflow. The user selects `normal` conversion or `slice`,
+  which applies a validated Slice Mode adapter before the same direct converter.
 - `dragon-bm-minimization`: Minimizes or audits existing Dragon Bare Metal
   ASM/OBJ seeds while preserving declared software, hardware, and consumer
   oracles.
@@ -44,9 +45,15 @@ skills do not appear immediately.
 Invoke either skill directly:
 
 ```text
-/dragon-tsl-to-bm Convert these Visual IDs using this manifest.
+/dragon-tsl-to-bm Convert these Visual IDs with profile normal using this manifest.
+/dragon-tsl-to-bm Convert these Visual IDs with profile slice using this manifest.
 /dragon-bm-minimization Minimize these OBJ files using this manifest.
 ```
+
+Both TSL profiles produce Bare Metal OBJ files. Slice selects a preparation and
+execution contract; it does not imply a separate Pseudo OBJ format. If a request
+uses “Pseudo” ambiguously, the skill asks whether it means the documented Slice
+execution profile before proceeding.
 
 Copilot may also select a skill automatically when the request matches its
 description.
@@ -64,8 +71,8 @@ and the absence of concrete local paths or hexadecimal campaign constants.
 
 ## Publishing
 
-This repository is intended for an approved private or internal Git service.
-After creating the remote repository, connect and publish it with:
+This repository may be published only after its genericity and sensitive-value
+checks pass. Connect an approved remote with:
 
 ```powershell
 git remote add origin <internal-repository-url>

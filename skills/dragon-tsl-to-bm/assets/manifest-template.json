@@ -27,24 +27,62 @@
     ],
     "ambiguity_policy": "block"
   },
+  "execution_profile": {
+    "default": "<normal|slice>",
+    "allow_seed_override": true,
+    "allowed_values": [
+      "normal",
+      "slice"
+    ],
+    "authoritative_reference": "<approved-procedure-or-package>",
+    "profiles": {
+      "normal": {
+        "source_preparation": "none",
+        "required_adapter": false,
+        "pipeline": [
+          "direct_tsl_to_bm"
+        ],
+        "final_stage": "direct_tsl_to_bm",
+        "artifact_type": "bare-metal-obj",
+        "hardware_mode": "<normal-hardware-mode>"
+      },
+      "slice": {
+        "source_preparation": "slice_mode_adapter",
+        "required_adapter": true,
+        "pipeline": [
+          "slice_mode_prepare",
+          "direct_tsl_to_bm"
+        ],
+        "final_stage": "direct_tsl_to_bm",
+        "artifact_type": "bare-metal-obj",
+        "hardware_mode": "<slice-hardware-mode>"
+      }
+    }
+  },
   "conversion_pipeline": [
     {
-      "id": "tsl_to_slice",
-      "toolchain_role": "tsl_to_slice",
-      "input_role": "input_tsl",
-      "output_role": "output_slice",
-      "required": true
+      "id": "slice_mode_prepare",
+      "toolchain_role": "slice_mode_adapter",
+      "input_role": "input_tsl_asm",
+      "output_role": "prepared_tsl_asm",
+      "required_for_profiles": [
+        "slice"
+      ]
     },
     {
-      "id": "slice_to_bm",
-      "toolchain_role": "slice_to_bm",
-      "input_role": "input_slice",
-      "output_role": "output_bm_asm",
-      "required": true
+      "id": "direct_tsl_to_bm",
+      "toolchain_role": "direct_tsl_to_bm",
+      "input_role": "selected_tsl_asm",
+      "output_role": "output_bm_obj",
+      "required_for_profiles": [
+        "normal",
+        "slice"
+      ]
     }
   ],
   "conversion_policy": {
-    "direct_tsl_to_bm_allowed": null,
+    "direct_tsl_to_bm_allowed": true,
+    "source_edit_policy": "copy-and-adapt-never-in-place",
     "intermediate_policy": "preserve-and-validate-when-emitted"
   },
   "toolchain": {
@@ -59,44 +97,34 @@
       "expected_outputs": [],
       "provenance": "<official-package-or-documentation>"
     },
-    "tsl_to_slice": {
-      "command": "<path-or-resolvable-command>",
-      "arguments": [
-        "<argument>",
-        "{input_tsl}"
-      ],
-      "cwd": "{seed_attempt_dir}",
-      "environment": {},
-      "version_command": [],
-      "pass_markers": [],
-      "expected_outputs": [
-        "<slice-output-pattern>"
-      ],
-      "provenance": "<official-package-or-documentation>"
-    },
-    "slice_adapter": {
+    "slice_mode_adapter": {
       "enabled": null,
       "command": "<path-or-resolvable-command>",
-      "arguments": [],
-      "cwd": "{seed_attempt_dir}",
-      "environment": {},
-      "version_command": [],
-      "pass_markers": [],
-      "expected_outputs": [],
-      "provenance": "<adapter-owner-and-version>"
-    },
-    "slice_to_bm": {
-      "command": "<path-or-resolvable-command>",
       "arguments": [
         "<argument>",
-        "{input_slice}"
+        "{input_tsl_asm}"
       ],
       "cwd": "{seed_attempt_dir}",
       "environment": {},
       "version_command": [],
       "pass_markers": [],
       "expected_outputs": [
-        "<bm-asm-output-pattern>"
+        "<prepared-tsl-asm-output-pattern>"
+      ],
+      "provenance": "<adapter-owner-and-version>"
+    },
+    "direct_tsl_to_bm": {
+      "command": "<path-or-resolvable-command>",
+      "arguments": [
+        "<argument>",
+        "{selected_tsl_asm}"
+      ],
+      "cwd": "{seed_attempt_dir}",
+      "environment": {},
+      "version_command": [],
+      "pass_markers": [],
+      "expected_outputs": [
+        "<bm-obj-output-pattern>"
       ],
       "provenance": "<official-package-or-documentation>"
     },
@@ -255,6 +283,7 @@
         "<visual-id>"
       ],
       "mapping_evidence": "<resolver-output-path-or-user-supplied-record>",
+      "execution_profile": "<inherit|normal|slice>",
       "source": {
         "tsl": "<immutable-tsl-path>",
         "includes": [],
